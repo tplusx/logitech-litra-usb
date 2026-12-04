@@ -2,7 +2,13 @@
 
 Reviewed on 4 December 2026 against the original product specification and the [roadmap](ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [security notes](docs/SECURITY.md) and [hardware acceptance checklist](docs/HARDWARE-ACCEPTANCE.md).
 
-**Ready to begin controlled physical acceptance on the amd64 Home Assistant OS mini PC.** A successful image build and app start are the first checks. Release sign-off requires the Linux container smoke test and the physical results, especially USB access with Protection mode enabled. The public source repository is [tplusx/logitech-litra-usb](https://github.com/tplusx/logitech-litra-usb).
+**Ready to begin controlled physical acceptance on the amd64 Home Assistant OS mini PC.** The Linux build and packaged smoke test passed in GitHub Actions. The remaining release gate is installation and physical testing on the mini PC, especially USB access with Protection mode enabled. The public source repository is [tplusx/logitech-litra-usb](https://github.com/tplusx/logitech-litra-usb).
+
+## GitHub publication and CI
+
+The complete source was pushed to `main` at commit [8c32572](https://github.com/tplusx/logitech-litra-usb/commit/8c3257206733dfecebc429b10d5963cc1250f517). The pre-publication scan found no secrets in the staged source. The review found only synthetic credentials in test fixtures and verified both MIT licence copies against the upstream notice. The initial commit uses a GitHub no-reply address. Physical acceptance is pending before a formal release.
+
+[GitHub Actions run 47286305877](https://github.com/tplusx/logitech-litra-usb/actions/runs/47286305877) completed successfully on 4 December 2026. The `python` and `app` jobs both passed on the first run. The CI image was built for testing on the runner.
 
 ## Executed checks
 
@@ -10,14 +16,14 @@ Reviewed on 4 December 2026 against the original product specification and the [
 | --- | --- |
 | Python 3.14 automated suite | **37 passed, 0 failed, 0 skipped.** Covers HID packets and capability bounds, malformed replies, device and interface selection, physical-state polling with simulated hardware, identity, USB and MQTT recovery, and configuration. |
 | Mosquitto 2.1.4 loopback check | **6 scenarios passed** using the real broker and Paho with a simulated Glow. Verified discovery, stored and live retained command rejection, regular control, Home Assistant birth rediscovery, fresh physical-state readback after broker restart, Last Will delivery and graceful offline status. This was a separate Windows check. |
-| Formatting and lint | Ruff format and lint, the pinned Home Assistant app configuration linter and GitHub Actions workflow lint passed. |
-| Python dependency security audit | `pip-audit` reported **no known vulnerabilities** for the two hash-pinned runtime packages, Paho MQTT 2.1.0 and PyUSB 1.3.1. Installation verified both wheel hashes. The built Alpine image and its OS packages remain outside this audit. |
+| Formatting and lint | Ruff format and lint and the pinned Home Assistant app configuration linter passed locally and in CI. GitHub Actions workflow lint passed locally. |
+| Python dependency security audit | `pip-audit` reported **no known vulnerabilities** locally or in CI for the two hash-pinned runtime packages, Paho MQTT 2.1.0 and PyUSB 1.3.1. Installation verified both wheel hashes. The built Alpine image and its OS packages remain outside this audit. |
 | Base image metadata | Queried GHCR for `ghcr.io/home-assistant/base-python:3.14-alpine3.24-2026.11.0`. The platform digest `sha256:36b82057246a0de529d68b6db0ff22c32afba54cdd403a504e528d327b1c0436` identifies Linux amd64. The image configuration specifies the S6 entry point `/init`. |
-| Linux amd64 image build | **Blocked before Docker could start.** The Windows workspace has no Docker CLI or engine and no installed WSL Linux environment. |
-| Packaged Linux smoke test | **Pending.** CI builds the amd64 image, starts it through S6 with a test options file, and runs the app's options and libusb check. The workflow has been linted locally. |
+| Linux amd64 image build | **Passed in GitHub Actions.** The Home Assistant builder built and loaded the app for `linux/amd64`. The workspace has no local Docker engine. |
+| Packaged Linux smoke test | **Passed in GitHub Actions.** The container started through S6, loaded the default test options and validated the libusb backend. This check ran without the Glow attached. |
 | Repository links | **23 links passed** across nine Markdown files, including local heading anchors and their target files. |
 
-The [CI workflow](.github/workflows/ci.yaml) runs the Linux build and packaged smoke test when the source is pushed to GitHub. Its image build loads a local test image on the runner. The status above reflects this workspace.
+The [CI workflow](.github/workflows/ci.yaml) runs on pushes, pull requests and manual dispatches. A successful CI run establishes that the app image builds and starts on the runner. Supervisor installation and access to the Glow remain physical acceptance checks.
 
 ## Review findings and fixes
 

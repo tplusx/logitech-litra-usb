@@ -2,7 +2,7 @@
 
 ## v0.1 — Core hardware integration
 
-Status is **ready to begin controlled hardware acceptance**. See the [executed checks and release gates](RELEASE-READINESS.md). A successful Linux image build and smoke test, followed by the [physical acceptance run](docs/HARDWARE-ACCEPTANCE.md), are required for release sign-off.
+Status is **ready to begin controlled hardware acceptance**. The source is public and the Linux amd64 build and packaged smoke test passed in GitHub Actions. See the [executed checks and release gates](RELEASE-READINESS.md). The [physical acceptance run](docs/HARDWARE-ACCEPTANCE.md) remains the release gate.
 
 - [x] Research the four specified upstream URLs, verify licences and current code where available, document revisions and preserve the reused MIT notice. Compare Linux and Windows HID access. See [architecture](docs/ARCHITECTURE.md).
 - [x] Implement separate USB transport, device capabilities, readback state, MQTT bridge and app packaging. Keep the bridge independent of Outlook, calendar data and cloud services.
