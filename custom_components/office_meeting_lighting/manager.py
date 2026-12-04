@@ -46,6 +46,7 @@ class OfficeManager:
         self.ready = False
         self.applied_profile = None
         self.last_command = None
+        self.retry_at = None
         self.active_until = None
         self.last_warning = None
 
@@ -342,6 +343,7 @@ class OfficeManager:
         light = self.hass.states.get(self.config["light"])
         light_available = light is not None and light.state in {"on", "off"}
         wanted = bool(active and usable and working and present and settings["automatic"])
+        self.retry_at = None
         try:
             status = await self.reconcile_light(light if light_available else None, wanted)
         except HomeAssistantError, OSError, TimeoutError:
@@ -371,7 +373,7 @@ class OfficeManager:
         )
         self.remind(now)
         self.schedule_boundary(
-            clock, active.end if active else activation, absence_end, override_until
+            clock, active.end if active else activation, absence_end, override_until, self.retry_at
         )
         self.publish()
 
@@ -380,6 +382,7 @@ class OfficeManager:
             return "Manual override"
         if light is None:
             self.applied_profile = None
+            self.last_command = None
             return "Light unavailable"
         ownership = self.data.get("ownership")
         if wanted:
@@ -416,7 +419,9 @@ class OfficeManager:
     async def retry_command(self, service, data):
         now = self.hass.loop.time()
         if self.last_command and self.last_command[:2] == (service, data):
-            if now - self.last_command[2] < 5:
+            delay = self.last_command[2] + 5 - now
+            if delay > 0:
+                self.retry_at = dt_util.utcnow().timestamp() + delay
                 return False
         self.last_command = service, data, now
         await self.command(service, data)
