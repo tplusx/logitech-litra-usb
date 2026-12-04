@@ -1,0 +1,30 @@
+name: Logitech Litra USB
+version: "0.1.0"
+slug: litra_usb
+description: Control a USB-connected Logitech Litra Glow through Home Assistant.
+url: https://github.com/tplusx/logitech-litra-usb
+arch:
+  - amd64
+homeassistant: "2025.10.0"
+stage: experimental
+init: false
+usb: true
+services:
+  - mqtt:want
+options:
+  poll_seconds: 2
+  scan_seconds: 3
+  log_level: info
+  discovery_prefix: homeassistant
+  mqtt_port: 1883
+  mqtt_tls: false
+schema:
+  poll_seconds: int(1,60)
+  scan_seconds: int(1,60)
+  log_level: list(debug|info|warning|error)
+  discovery_prefix: str
+  mqtt_host: str?
+  mqtt_port: port
+  mqtt_username: str?
+  mqtt_password: password?
+  mqtt_tls: bool

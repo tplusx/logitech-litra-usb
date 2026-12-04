@@ -1,0 +1,7 @@
+.venv/
+.validation/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+options.json
+devices.json

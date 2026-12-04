@@ -1,0 +1,28 @@
+configuration:
+  poll_seconds:
+    name: Light polling interval
+    description: Seconds between reads of the light's power, brightness and colour temperature.
+  scan_seconds:
+    name: USB scan interval
+    description: Seconds between checks for newly connected lights.
+  log_level:
+    name: Log level
+    description: Choose how much detail appears in the app log.
+  discovery_prefix:
+    name: MQTT discovery prefix
+    description: Match the discovery prefix in Home Assistant's MQTT integration.
+  mqtt_host:
+    name: MQTT broker host
+    description: Leave blank to use the broker supplied by the Supervisor.
+  mqtt_port:
+    name: MQTT broker port
+    description: Set the listener port when using a manual broker.
+  mqtt_username:
+    name: MQTT broker username
+    description: Username for a manual broker.
+  mqtt_password:
+    name: MQTT broker password
+    description: Password for a manual broker.
+  mqtt_tls:
+    name: Use MQTT TLS
+    description: Verify the manual broker's certificate using the system trust store.
