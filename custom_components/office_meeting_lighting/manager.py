@@ -219,6 +219,8 @@ class OfficeManager:
             return available, "External source" if available else "Unavailable"
         if self.snapshot is None:
             return False, "Awaiting diary"
+        if not self.snapshot.keep_titles and (self.settings["include"] or self.settings["exclude"]):
+            return False, "Title filters need a titled diary"
         today = dt_util.as_local(now).date()
         if not self.snapshot.covers(today):
             expired = self.snapshot.coverage_end and today > self.snapshot.coverage_end
@@ -377,6 +379,7 @@ class OfficeManager:
         if self.data.get("manual"):
             return "Manual override"
         if light is None:
+            self.applied_profile = None
             return "Light unavailable"
         ownership = self.data.get("ownership")
         if wanted:
@@ -388,6 +391,7 @@ class OfficeManager:
                 }
                 await self.save({"ownership": ownership})
                 self.applied_profile = None
+                self.last_command = None
             data = self.meeting_profile(light.attributes)
             if light.state == "off" or self.applied_profile != data:
                 if await self.retry_command("turn_on", data):

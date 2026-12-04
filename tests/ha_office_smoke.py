@@ -10,12 +10,14 @@ from homeassistant import bootstrap, loader
 from homeassistant.components.file_upload import _DATA, FileUploadData
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry
+from homeassistant.util.yaml import load_yaml
 
 from custom_components.office_meeting_lighting.const import DOMAIN
 
 LIGHT = "light.synthetic_desk"
 OCCUPANCY = "binary_sensor.synthetic_occupied"
 SCHEDULE = "schedule.synthetic_working_hours"
+EXTERNAL = "calendar.synthetic_fallback"
 ATTRS = {
     "supported_color_modes": ["color_temp"],
     "min_color_temp_kelvin": 2700,
@@ -137,6 +139,7 @@ async def exercise(hass):
     calendar = registry.async_get_entity_id("calendar", DOMAIN, f"{entry.entry_id}_diary")
     assert calendar and hass.states.get(calendar)
 
+    await verify_dashboard(hass, registry)
     now = datetime.now(UTC)
     active = diary(now - timedelta(minutes=15), now + timedelta(minutes=15))
     future = diary(now + timedelta(hours=1), now + timedelta(hours=2))
@@ -214,10 +217,105 @@ async def exercise(hass):
     await settled(manager)
     assert hass.states.is_state(calendar, "on") and manager.revision == 3
     assert len(commands) == count
+
+    await manager.set_settings({"include": "recruiting"})
+    await manager.override(False)
+    await settled(manager)
+    assert manager.data.get("ownership") is None
+    await manager.set_settings({"include": "SYNTHETIC"})
+    await settled(manager)
+    assert manager.data.get("ownership")
+
+    hass.states.async_set(OCCUPANCY, "unavailable")
+    await hass.async_block_till_done()
+    await settled(manager)
+    assert manager.data.get("ownership") is None
+    hass.states.async_set(OCCUPANCY, "on")
+    await hass.async_block_till_done()
+    await settled(manager)
+    assert manager.data.get("ownership")
+
+    hass.states.async_set(LIGHT, "unavailable")
+    await hass.async_block_till_done()
+    await settled(manager)
+    assert manager.display["automation_status"] == "Light unavailable"
+    assert manager.data.get("ownership")
+    await manager.set_settings({"automatic": False})
+    await settled(manager)
+    assert manager.data.get("ownership")
+    hass.states.async_set(LIGHT, "off", ATTRS)
+    await hass.async_block_till_done()
+    await settled(manager)
+    assert manager.data.get("ownership") is None and hass.states.is_state(LIGHT, "on")
+
+    @callback
+    def external(_call):
+        return {
+            EXTERNAL: {
+                "events": [
+                    {
+                        "start": (now - timedelta(minutes=15)).isoformat(),
+                        "end": (now + timedelta(minutes=15)).isoformat(),
+                        "summary": "Synthetic fallback",
+                    }
+                ]
+            }
+        }
+
+    from homeassistant.core import SupportsResponse
+
+    hass.services.async_register(
+        "calendar", "get_events", external, supports_response=SupportsResponse.ONLY
+    )
+    hass.states.async_set(EXTERNAL, "on")
+    hass.config_entries.async_update_entry(
+        entry, data=dict(entry.data) | {"source_calendar": EXTERNAL}
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    manager = entry.runtime_data
+    await manager.set_settings({"automatic": True, "end_behaviour": "Switch off"})
+    await settled(manager)
+    assert manager.display["calendar_available"] and manager.data.get("ownership")
+    hass.states.async_set(EXTERNAL, "unavailable")
+    await hass.async_block_till_done()
+    await settled(manager)
+    assert not manager.display["calendar_available"] and hass.states.is_state(LIGHT, "off")
+    hass.states.async_set(EXTERNAL, "on")
+    await hass.async_block_till_done()
+    await settled(manager)
+    assert manager.display["calendar_available"] and hass.states.is_state(LIGHT, "on")
+
+    await manager.set_settings({"override_mode": "For a set time"})
+    await manager.override(True)
+    await settled(manager)
+    assert manager.data["override_until"] > datetime.now(UTC).timestamp()
+    async with manager.lock:
+        await manager.save({"override_until": datetime.now(UTC).timestamp() - 1})
+    manager.request_refresh()
+    await settled(manager)
+    assert not manager.data["manual"] and manager.data.get("ownership")
     print("Office Meeting Lighting Core smoke passed")
+
+
+async def verify_dashboard(hass, registry):
+    dashboard = await hass.async_add_executor_job(load_yaml, "/config/office-meeting-lighting.yaml")
+    entities = set()
+    for section in dashboard["views"][0]["sections"]:
+        for card in section["cards"]:
+            if "entity" in card:
+                entities.add(card["entity"])
+            entities.update(card.get("entities", []))
+    entities.remove("light.replace_with_your_litra")
+    missing = sorted(entity for entity in entities if not registry.async_get(entity))
+    assert not missing, missing
 
 
 if __name__ == "__main__":
     assert Path("/config/custom_components").is_dir()
     logging.basicConfig(level=logging.WARNING)
-    asyncio.run(main())
+
+    async def run():
+        async with asyncio.timeout(180):
+            await main()
+
+    asyncio.run(run())

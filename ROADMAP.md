@@ -32,10 +32,15 @@ The user accepted the core [v0.2.0](https://github.com/tplusx/logitech-litra-usb
 
 ## v0.3 — Enhanced functionality
 
-- [ ] Add optional office occupancy, predictable manual override, and switch-off or previous-state restoration. Capture and persist ownership or prior state using supported Home Assistant mechanisms and provide simple UI helper setup. Periodic reconciliation must honour a manual override.
-- [ ] Extend v0.2 recovery to cover occupancy, manual overrides and previous-state restoration across restarts and availability changes.
-- [ ] Provide a copyable native Lovelace example for the **Office Desk Light**, with power, brightness, colour temperature, automatic lighting toggle, manual override, calendar availability, meeting-lighting status, next activation where feasible without revealing diary details, and a meeting preset.
-- [ ] Validate occupancy, overrides, restart recovery, state restoration and calendar failure using synthetic fixtures and a live acceptance run. Update the release notes and version.
-- [ ] Evaluate Litra Beam, Beam LX and aarch64 support independently, subject to protocol, dependency, packaging and physical test coverage.
+Status is **candidate**. See the [installation and migration guide](docs/OFFICE-LIGHTING.md) and [readiness report](docs/V0.3-RELEASE-READINESS.md).
+
+- [x] Add native authenticated Outlook diary upload, validation, preview, atomic replacement, stable calendar identity and a previous-snapshot rollback. Keep the native v0.2 workflow and the existing MQTT light.
+- [x] Add import and upcoming-meeting diagnostics, explicit export coverage and configurable freshness, expiry and import-failure warnings. Distinguish an empty diary from an unavailable source. Minimise retained data and support opt-in title filters.
+- [x] Add optional office occupancy and absence grace, persistent manual override and switch-off or previous-state restoration. Keep ownership through overlaps and short gaps and persist it through Core or light interruptions.
+- [x] Extend recovery to start-up, working-hours changes, override expiry, expired coverage, calendar and USB availability and previous-state readback.
+- [x] Provide a [copyable native dashboard](dashboards/office-meeting-lighting.yaml) with power, brightness, colour temperature, meeting preset, automation controls, diary timing and diagnostics.
+- [x] Record the architecture and privacy choices, synthetic tests, [installation and rollback](docs/OFFICE-LIGHTING.md) and [live checklist](docs/V0.3-ACCEPTANCE.md).
+- [ ] Complete v0.3 live acceptance on the mini PC, including the four carried v0.2 checks. Publish after explicit approval.
+- [ ] Litra Beam, Beam LX and aarch64 support are future evaluations, subject to separate authorisation, protocol, dependency, packaging and physical test coverage.
 
 Keep Microsoft Graph outside these releases unless separately authorised. Each release retains a usable USB app, follows the local-first security and British English requirements, runs automated tests, and records known limits and unverified checks before release.

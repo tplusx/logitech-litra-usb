@@ -1,0 +1,100 @@
+title: Office lighting
+views:
+  - title: Office desk
+    path: office-desk
+    icon: mdi:desk-lamp
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Office desk light
+            icon: mdi:desk-lamp
+          - type: tile
+            entity: light.replace_with_your_litra
+            name: Desk light
+            icon: mdi:desk-lamp
+            grid_options:
+              columns: full
+            features:
+              - type: light-brightness
+              - type: light-color-temp
+          - type: tile
+            entity: button.office_meeting_lighting_meeting_lighting_preset
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.office_meeting_lighting_meeting_lighting_preset
+          - type: tile
+            entity: binary_sensor.office_meeting_lighting_light_availability
+      - type: grid
+        cards:
+          - type: heading
+            heading: Meeting automation
+            icon: mdi:lightbulb-auto-outline
+          - type: tile
+            entity: switch.office_meeting_lighting_automatic_meeting_lighting
+            name: Automatic lighting
+          - type: tile
+            entity: switch.office_meeting_lighting_manual_override
+          - type: entities
+            entities:
+              - sensor.office_meeting_lighting_automation_status
+              - binary_sensor.office_meeting_lighting_meeting_light_ownership
+              - sensor.office_meeting_lighting_manual_override_until
+              - number.office_meeting_lighting_meeting_brightness
+              - number.office_meeting_lighting_meeting_colour_temperature
+              - number.office_meeting_lighting_start_offset
+              - number.office_meeting_lighting_finish_offset
+              - number.office_meeting_lighting_minimum_off_gap
+              - select.office_meeting_lighting_end_of_meeting
+              - select.office_meeting_lighting_manual_override_expiry
+              - number.office_meeting_lighting_manual_override_duration
+              - number.office_meeting_lighting_absence_grace_period
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: heading
+            heading: Diary and meetings
+            icon: mdi:calendar-clock
+          - type: button
+            name: Update Outlook diary
+            icon: mdi:calendar-sync
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/integration/office_meeting_lighting
+            grid_options:
+              columns: full
+          - type: entities
+            entities:
+              - sensor.office_meeting_lighting_meeting_status
+              - sensor.office_meeting_lighting_next_meeting_start
+              - sensor.office_meeting_lighting_next_meeting_end
+              - sensor.office_meeting_lighting_minutes_to_next_meeting
+              - sensor.office_meeting_lighting_next_scheduled_activation
+              - sensor.office_meeting_lighting_minutes_to_activation
+              - sensor.office_meeting_lighting_last_successful_import
+              - sensor.office_meeting_lighting_calendar_freshness
+              - sensor.office_meeting_lighting_coverage_end
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: heading
+            heading: Diagnostics
+            icon: mdi:stethoscope
+          - type: entities
+            entities:
+              - binary_sensor.office_meeting_lighting_light_availability
+              - binary_sensor.office_meeting_lighting_calendar_availability
+              - sensor.office_meeting_lighting_calendar_source
+              - sensor.office_meeting_lighting_imported_events
+              - sensor.office_meeting_lighting_coverage_start
+              - sensor.office_meeting_lighting_import_error
+              - number.office_meeting_lighting_diary_update_interval
+              - number.office_meeting_lighting_coverage_warning_lead_time
+            grid_options:
+              columns: full

@@ -56,6 +56,7 @@ jobs:
           mkdir -p "$config"
           cp -r custom_components "$config/"
           cp tests/ha_office_smoke.py "$config/"
+          cp dashboards/office-meeting-lighting.yaml "$config/"
           docker run --rm -v "$config:/config" --entrypoint python \
             ghcr.io/home-assistant/home-assistant:2026.12.0 \
             /config/ha_office_smoke.py

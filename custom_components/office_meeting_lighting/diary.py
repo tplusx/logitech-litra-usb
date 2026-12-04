@@ -212,6 +212,8 @@ def parse_snapshot(raw: bytes, start=None, end=None, keep_titles=False, now=None
         ):
             raise DiaryError("Upload a complete calendar export")
         nodes = [node for node in root.components if node.name == "vevent"]
+        if not nodes and any(node.name == "vfreebusy" for node in root.components):
+            raise DiaryError("The export contains free/busy blocks instead of diary events")
         if len(nodes) > MAX_RECORDS:
             raise DiaryError("The diary exceeds 5,000 event records")
         date_now = now or datetime.now(UTC)
