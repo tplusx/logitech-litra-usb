@@ -1,0 +1,79 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Office Meeting Lighting",
+        "description": "Choose the existing desk light. Leave the calendar blank to use the managed Outlook diary. Occupancy and working hours are optional.",
+        "data": {
+          "name": "Name",
+          "light": "Desk light",
+          "source_calendar": "Existing Home Assistant calendar",
+          "occupancy": "Office occupancy sensor",
+          "schedule": "Working hours schedule"
+        }
+      },
+      "reconfigure": {
+        "title": "Office connections",
+        "description": "Leave the calendar blank to use the managed diary. Clear either optional sensor to stop using it.",
+        "data": {
+          "source_calendar": "Existing Home Assistant calendar",
+          "occupancy": "Office occupancy sensor",
+          "schedule": "Working hours schedule"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This desk light already has a controller.",
+      "reconfigure_successful": "Office connections saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Manage office meeting lighting",
+        "menu_options": {
+          "upload": "Update Outlook diary",
+          "filters": "Meeting filters and reminders",
+          "rollback": "Restore previous diary"
+        }
+      },
+      "upload": {
+        "title": "Update Outlook diary",
+        "description": "Upload the full Outlook ICS export. Use the coverage dates selected in Outlook, including days with no meetings. Keep titles only if you need title filters.",
+        "data": {
+          "file": "Outlook ICS file",
+          "coverage_start": "Coverage start (optional)",
+          "coverage_end": "Coverage end (optional)",
+          "keep_titles": "Keep titles for private filtering"
+        }
+      },
+      "confirm": {
+        "title": "Confirm diary replacement",
+        "description": "The proposed diary contains {count} event records. Added: {added}. Removed: {removed}. Changed: {changed}. Coverage: {coverage}. Turning on the confirmation switch and submitting replaces the diary immediately.",
+        "data": {
+          "apply": "Confirm replacement"
+        }
+      },
+      "filters": {
+        "title": "Meeting filters and reminders",
+        "description": "Separate title words or phrases with commas. Matches ignore case. Managed diaries require the keep-titles option on import for title matching.",
+        "data": {
+          "ignore_all_day": "Ignore all-day events",
+          "include": "Include title phrases",
+          "exclude": "Exclude title phrases",
+          "reminders": "Show diary reminders"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "The diary could not be read. Verify the Outlook ICS file and coverage dates. The active diary is unchanged."
+    },
+    "abort": {
+      "unavailable": "The integration is unavailable. Check that it is enabled and try again.",
+      "no_previous": "There is no previous diary to restore.",
+      "cancelled": "Preview cancelled. The active diary is unchanged.",
+      "changed": "The active diary changed while the preview was open. Start a new preview.",
+      "write_failed": "Home Assistant could not save the diary. The active diary is unchanged."
+    }
+  }
+}

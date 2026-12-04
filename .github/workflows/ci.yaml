@@ -25,9 +25,9 @@ jobs:
           python -m pip install ruff==0.17.6 pip-audit==2.10.1 PyYAML==6.0.4
           python -m pip install -r tests/calendar-requirements.txt
       - name: Check formatting
-        run: python -m ruff format --check litra_usb tests
+        run: python -m ruff format --check litra_usb custom_components tests
       - name: Lint Python
-        run: python -m ruff check litra_usb tests
+        run: python -m ruff check litra_usb custom_components tests
       - name: Run unit and mocked integration tests
         run: python -m unittest discover -s tests -v
       - name: Audit runtime dependencies
@@ -50,6 +50,15 @@ jobs:
           docker run --rm -v "$config:/config" --entrypoint python \
             ghcr.io/home-assistant/home-assistant:2026.12.0 \
             -m homeassistant --script check_config --config /config
+      - name: Exercise Office Meeting Lighting on Home Assistant Core 2026.12.0
+        run: |
+          config="$RUNNER_TEMP/office-lighting"
+          mkdir -p "$config"
+          cp -r custom_components "$config/"
+          cp tests/ha_office_smoke.py "$config/"
+          docker run --rm -v "$config:/config" --entrypoint python \
+            ghcr.io/home-assistant/home-assistant:2026.12.0 \
+            /config/ha_office_smoke.py
 
   app:
     runs-on: ubuntu-latest
