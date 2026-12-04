@@ -2,11 +2,11 @@
 
 Reviewed on 4 December 2026 against the original product specification and the [roadmap](ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [security notes](docs/SECURITY.md) and [hardware acceptance checklist](docs/HARDWARE-ACCEPTANCE.md).
 
-**Ready to begin controlled physical acceptance on the amd64 Home Assistant OS mini PC.** The Linux build and packaged smoke test passed in GitHub Actions. The remaining release gate is installation and physical testing on the mini PC, especially USB access with Protection mode enabled. The public source repository is [tplusx/logitech-litra-usb](https://github.com/tplusx/logitech-litra-usb).
+**Physical acceptance passed on 4 December 2026.** The Logitech Litra Glow worked over direct USB on the user's amd64 Home Assistant OS mini PC with Protection mode enabled. The Linux build and packaged smoke test passed separately in GitHub Actions. The [v0.1.0 source tag](https://github.com/tplusx/logitech-litra-usb/tree/v0.1.0) is the known-good rollback point.
 
 ## GitHub publication and CI
 
-The complete source was pushed to `main` at commit [8c32572](https://github.com/tplusx/logitech-litra-usb/commit/8c3257206733dfecebc429b10d5963cc1250f517). The pre-publication scan found no secrets in the staged source. The review found only synthetic credentials in test fixtures and verified both MIT licence copies against the upstream notice. The initial commit uses a GitHub no-reply address. Physical acceptance is pending before a formal release.
+The complete source was first pushed to `main` at commit [8c32572](https://github.com/tplusx/logitech-litra-usb/commit/8c3257206733dfecebc429b10d5963cc1250f517). The pre-publication scan found no secrets in the staged source. The review found only synthetic credentials in test fixtures and verified both MIT licence copies against the upstream notice. The initial commit uses a GitHub no-reply address.
 
 [GitHub Actions run 47286305877](https://github.com/tplusx/logitech-litra-usb/actions/runs/47286305877) completed successfully on 4 December 2026. The `python` and `app` jobs both passed on the first run. The CI image was built for testing on the runner.
 
@@ -23,7 +23,11 @@ The complete source was pushed to `main` at commit [8c32572](https://github.com/
 | Packaged Linux smoke test | **Passed in GitHub Actions.** The container started through S6, loaded the default test options and validated the libusb backend. This check ran without the Glow attached. |
 | Repository links | **23 links passed** across nine Markdown files, including local heading anchors and their target files. |
 
-The [CI workflow](.github/workflows/ci.yaml) runs on pushes, pull requests and manual dispatches. A successful CI run establishes that the app image builds and starts on the runner. Supervisor installation and access to the Glow remain physical acceptance checks.
+The [CI workflow](.github/workflows/ci.yaml) runs on pushes, pull requests and manual dispatches. The image build and smoke test run on the Linux runner; the physical results below came from the user's mini PC.
+
+## Physical acceptance
+
+On 4 December 2026 the user confirmed successful app installation and startup, direct USB and MQTT communication, automatic discovery, power, brightness and colour temperature control, physical-button synchronisation, USB reconnection, stability at maximum brightness, app restart with state preservation, and recovery after restarts of Home Assistant Core, Mosquitto Broker and the mini PC. Protection mode remained enabled. The optional multiple-Glow and retained-command hardware checks have no reported result. See the [physical test record](docs/HARDWARE-ACCEPTANCE.md).
 
 ## Review findings and fixes
 
@@ -36,11 +40,10 @@ The [CI workflow](.github/workflows/ci.yaml) runs on pushes, pull requests and m
 
 ## Outstanding defects and remaining assumptions
 
-No reproducible implementation defect remains open from the source review and executed tests. The following limits and unverified assumptions affect release sign-off.
+No reproducible defect remains open from the source review, automated checks or reported physical run. These limitations remain relevant when installing elsewhere.
 
-- **USB on Home Assistant OS.** The exact Glow firmware, interrupt IN descriptor, ability to detach and claim the kernel interface in Protection mode, and USB hotplug behaviour still need a physical run. The upstream Linux implementation corroborates the OUT endpoint. The app derives the IN endpoint from the device descriptor.
-- **Power delivery.** The three-metre cable and mini PC port must sustain maximum brightness without a USB reset or flicker. Logitech recommends a USB 3.0 port supplying 5 V at 1 A. Use the supplied short cable to isolate a cable or power problem. [Logitech power guidance](https://support.logi.com/hc/en-001/articles/4418250643735-How-different-sources-of-power-affects-light-output-on-Litra-Glow)
-- **Live Home Assistant integration.** The actual Supervisor's broker-service lookup, app start and stop, watchdog, MQTT device creation and controls still need acceptance. Manual-broker TLS was reviewed at code level and needs a live test if used.
+- **USB and power.** Access with Protection mode enabled, hotplug and maximum brightness worked on the tested setup. Different host ports, cables and Glow firmware may behave differently. Logitech recommends a USB 3.0 port supplying 5 V at 1 A. Use the supplied short cable to isolate a cable or power problem. [Logitech power guidance](https://support.logi.com/hc/en-001/articles/4418250643735-How-different-sources-of-power-affects-light-output-on-Litra-Glow)
+- **Optional configurations.** The default Supervisor MQTT path and reboot recovery worked on the tested setup. Manual-broker TLS and watchdog fault injection have no physical acceptance result.
 - **Identity and responsiveness.** A light with a unique readable serial normally keeps its entity across ports. Keep lights with missing or duplicate serials on the same ports. A previously installed draft can leave an obsolete discovery entry for a duplicate-serial light. Button changes follow the polling interval, and USB errors can extend recovery time. If power is cut, the lamp firmware decides its state when USB power returns.
 - **Retained MQTT state.** If both the broker and app stop abruptly, the broker can recover a persisted availability value until a running bridge republishes it. Ordinary broker reconnects and intentional app stops are covered by the executed checks.
 - **Support scope.** v0.1.0 targets the Litra Glow over USB on amd64. Initial installation needs access to GHCR, Alpine packages and PyPI. Operation after installation uses local USB and MQTT.

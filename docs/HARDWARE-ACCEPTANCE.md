@@ -1,5 +1,22 @@
 # v0.1.0 hardware acceptance
 
+## Accepted on 4 December 2026
+
+The user tested a Logitech Litra Glow connected directly by USB to an amd64 Home Assistant OS mini PC. **Protection mode remained enabled.**
+
+| Physical check | Reported result |
+| --- | --- |
+| App installation and startup, USB and MQTT communication, automatic device and entity discovery | Passed |
+| Power, brightness, colour temperature, and synchronisation after using physical buttons | Passed |
+| USB disconnection and reconnection, stability at maximum brightness | Passed |
+| App restart and state preservation, Home Assistant Core restart recovery | Passed |
+| Mosquitto Broker restart recovery, mini PC reboot and automatic app recovery | Passed |
+| Optional multiple Glow devices and retained MQTT commands | Unverified on hardware |
+
+[Automated regression and CI results](../RELEASE-READINESS.md#executed-checks) are recorded separately.
+
+## Repeat the checks
+
 Run on your Home Assistant OS mini PC, with the Litra Glow attached directly. Start with [installation and troubleshooting](../litra_usb/DOCS.md). Record the app, Core, Supervisor and HAOS versions, the USB port and the cable used. Keep the Home Assistant light page and the app log handy.
 
 | Check | What to do | Pass criteria |

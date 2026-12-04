@@ -2,7 +2,7 @@
 
 Logitech Litra USB is a Home Assistant OS app for a Litra Glow connected directly to the Home Assistant host. It discovers the light through MQTT and exposes power, brightness and colour temperature as a standard Home Assistant light. The bridge reads back changes made using the buttons on the Glow.
 
-**v0.1.0** targets Home Assistant OS on 64-bit Intel or AMD hardware. Physical acceptance on the target mini PC is pending. Add the [Logitech Litra USB repository](https://github.com/tplusx/logitech-litra-usb) in the Home Assistant App store to build from source on your host. A local installation through the Samba share is also possible for testing.
+**v0.1.0** passed physical acceptance on an amd64 Home Assistant OS mini PC on 4 December 2026. The Logitech Litra Glow was connected directly over USB with Protection mode enabled. Add the [Logitech Litra USB repository](https://github.com/tplusx/logitech-litra-usb) in the Home Assistant App store to build from source on your host. The [v0.1.0 tag](https://github.com/tplusx/logitech-litra-usb/tree/v0.1.0) preserves the known-good source.
 
 - [Installation, options and troubleshooting](litra_usb/DOCS.md)
 - [Release readiness and mini PC installation](RELEASE-READINESS.md)

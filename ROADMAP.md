@@ -2,7 +2,7 @@
 
 ## v0.1 — Core hardware integration
 
-Status is **ready to begin controlled hardware acceptance**. The source is public and the Linux amd64 build and packaged smoke test passed in GitHub Actions. See the [executed checks and release gates](RELEASE-READINESS.md). The [physical acceptance run](docs/HARDWARE-ACCEPTANCE.md) remains the release gate.
+Status is **hardware accepted**. On 4 December 2026, the user confirmed direct Glow USB control, state synchronisation and recovery on the amd64 Home Assistant OS mini PC with Protection mode enabled. The [hardware record](docs/HARDWARE-ACCEPTANCE.md) and [automated checks](RELEASE-READINESS.md) record the two types of verification. [v0.1.0](https://github.com/tplusx/logitech-litra-usb/tree/v0.1.0) is the rollback point.
 
 - [x] Research the four specified upstream URLs, verify licences and current code where available, document revisions and preserve the reused MIT notice. Compare Linux and Windows HID access. See [architecture](docs/ARCHITECTURE.md).
 - [x] Implement separate USB transport, device capabilities, readback state, MQTT bridge and app packaging. Keep the bridge independent of Outlook, calendar data and cloud services.
@@ -14,7 +14,8 @@ Status is **ready to begin controlled hardware acceptance**. The source is publi
 - [x] Use supported USB hotplug mapping and keep Protection mode enabled for acceptance. Document the permission boundaries and data handling.
 - [x] Provide British English UI installation and usage instructions, troubleshooting for cables, USB power and permissions and MQTT duplicates or discovery. Normal operation uses Home Assistant and leaves the work PC out of the setup.
 - [x] Add mocked USB and MQTT tests for discovery, unsupported devices, reports, bounds, button readback, reconnects, broker loss, rediscovery, identifiers, multiple lights, malformed replies and invalid settings. Configure CI for formatting, linting, tests, dependency audit, Home Assistant app lint and amd64 image build and smoke test.
-- [ ] Validate app installation and all physical controls on the x86-64 mini PC, including the three-metre USB cable, Protection mode and start-on-boot watchdog. Confirm actual firmware endpoints, readbacks and timing, with a second Glow where available.
+- [x] Validate app installation, physical controls, maximum-brightness stability, USB hotplug, restart and reboot recovery on the x86-64 mini PC with Protection mode enabled.
+- [ ] Optional hardware checks for a second Glow and retained-command delivery. Automated simulations and loopback MQTT checks cover these behaviours.
 
 ## v0.2 — Calendar-driven meeting lighting
 

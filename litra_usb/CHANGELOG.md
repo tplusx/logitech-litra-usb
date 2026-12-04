@@ -9,4 +9,4 @@
 - Add installation, troubleshooting and security documentation, automated checks and a physical acceptance checklist.
 - Keep the Python base fixed on older Supervisors, match USB interface descriptors explicitly, retain identities for duplicate serials and refresh light state on broker reconnect.
 
-The first physical installation and three-metre cable test are pending.
+Physical acceptance passed on an amd64 Home Assistant OS mini PC on 4 December 2026 with Protection mode enabled.
