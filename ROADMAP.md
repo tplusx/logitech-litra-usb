@@ -19,7 +19,7 @@ Status is **hardware accepted**. On 4 December 2026, the user confirmed direct G
 
 ## v0.2 — Calendar-driven meeting lighting
 
-The v0.2.0 candidate runs separately from the released USB bridge and is awaiting [calendar acceptance](docs/CALENDAR-ACCEPTANCE.md).
+The user accepted the core [v0.2.0](https://github.com/tplusx/logitech-litra-usb/releases/tag/v0.2.0) workflows and authorised v0.3 development. The [live acceptance record](docs/CALENDAR-ACCEPTANCE.md) lists the checks carried forward.
 
 - [x] Verify the Local Calendar upload flow in Core source. Document full replacement using a newly imported calendar and a UI switch of the automation's single calendar input.
 - [x] Document an employer-approved Outlook ICS subscription in Remote Calendar, free/busy access when available, refresh intervals and stale-data limits.
@@ -27,7 +27,8 @@ The v0.2.0 candidate runs separately from the released USB bridge and is awaitin
 - [x] Create the **Meeting Lighting Controller** blueprint with UI selectors for the calendar and light, ownership toggle, optional enable and working-hours helpers, brightness, colour temperature, timing offsets, minimum gap, all-day filtering and title keywords.
 - [x] Reconcile from native calendar triggers and event queries. Keep the light on across overlaps, adjacent meetings and configured gaps. Reconcile after restart, light recovery and calendar availability changes, with a one-minute fallback. Switch off an owned light when usable calendar data is lost.
 - [x] Document filtering limits, employer policy, credentials, logs, storage and backups. Keep fixtures synthetic.
-- [ ] Verify installation, Outlook replacement and meeting lighting on the user's Home Assistant host before formally releasing v0.2.0.
+- [x] Verify installation, Outlook Classic import and replacement, meeting lighting, overlapping and adjacent meetings, timing and USB recovery on the user's Home Assistant host.
+- [ ] Carry title filters, the enable toggle, restart during a meeting and calendar unavailability and recovery into v0.3 live acceptance.
 
 ## v0.3 — Enhanced functionality
 

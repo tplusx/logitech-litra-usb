@@ -1,5 +1,26 @@
 # v0.2.0 calendar acceptance checklist
 
+## User-reported live results
+
+| Check | Result |
+| --- | --- |
+| Blueprint import, helper setup and Local Calendar | Passed |
+| Light activation at meeting start and deactivation at meeting end | Passed |
+| Outlook Classic ICS export, import into Home Assistant and control from the imported diary | Passed |
+| Overlapping and back-to-back meetings | Passed |
+| Configurable start and end offsets, minimum gap and ignoring all-day events | Passed |
+| USB disconnection and reconnection during a meeting | Passed |
+| Replacing an Outlook diary export without duplicate or obsolete meetings | Passed |
+| Meeting title filters | Unverified |
+| Enable or disable meeting lighting with the toggle | Unverified |
+| Home Assistant restart during a meeting | Unverified |
+| Calendar unavailability and recovery | Unverified |
+| Approved remote subscription, optional working schedule and reconnect after the final window | No reported live result |
+
+The user authorised v0.3 development with the outstanding checks. Results above describe the actual installation; see the [separate automated results](V0.2-RELEASE-READINESS.md#executed-and-pending-checks).
+
+## Repeat the checks
+
 Test on your Home Assistant host after following the [setup guide](MEETING-LIGHTING.md). Use a synthetic diary and record each row as pass, fail or skipped. Note the Home Assistant version and expected versus actual light behaviour. Share redacted timings and avoid sending a real diary export, meeting titles or feed URL.
 
 | Check | How to test | Expected result |

@@ -5,7 +5,7 @@ blueprint:
     clear meeting lighting after a restart or calendar failure. Use a separate
     toggle for each automation.
   domain: automation
-  source_url: https://github.com/tplusx/logitech-litra-usb/blob/v0.2.0-candidate/blueprints/automation/logitech_litra_usb/meeting_lighting_controller.yaml
+  source_url: https://github.com/tplusx/logitech-litra-usb/blob/v0.2.0/blueprints/automation/logitech_litra_usb/meeting_lighting_controller.yaml
   homeassistant:
     min_version: "2026.12.0"
   input:

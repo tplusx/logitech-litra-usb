@@ -1,6 +1,6 @@
 # Set up meeting lighting
 
-The v0.2.0 candidate is a Home Assistant automation blueprint. It needs **Home Assistant Core 2026.12 or later**, one calendar entity and one light entity. Keep the [accepted v0.1.0 Logitech Litra USB app](https://github.com/tplusx/logitech-litra-usb/releases/tag/v0.1.0) installed if you use a Glow.
+The v0.2.0 meeting-lighting automation needs **Home Assistant Core 2026.12 or later**, one calendar entity and one light entity. Keep the [accepted v0.1.0 Logitech Litra USB app](https://github.com/tplusx/logitech-litra-usb/releases/tag/v0.1.0) installed if you use a Glow.
 
 ## Import an Outlook diary file
 
@@ -32,7 +32,7 @@ Some Outlook publishing links are readable by anyone holding the URL. Keep the s
 ## Create the lighting automation
 
 1. Open **Settings → Devices & services → Helpers → Create helper → Toggle**. Name it **Desk meeting light ownership**. Leave it off. Use a dedicated ownership toggle for each lighting automation and leave it under automation control.
-2. Open **Settings → Automations & scenes → Blueprints → Import blueprint**. Paste the [candidate blueprint URL](https://github.com/tplusx/logitech-litra-usb/blob/v0.2.0-candidate/blueprints/automation/logitech_litra_usb/meeting_lighting_controller.yaml) and select **Preview**, then **Import**. [Home Assistant blueprint import](https://www.home-assistant.io/docs/automation/using_blueprints/)
+2. Open **Settings → Automations & scenes → Blueprints → Import blueprint**. Paste the [v0.2.0 blueprint URL](https://github.com/tplusx/logitech-litra-usb/blob/v0.2.0/blueprints/automation/logitech_litra_usb/meeting_lighting_controller.yaml) and select **Preview**, then **Import**. [Home Assistant blueprint import](https://www.home-assistant.io/docs/automation/using_blueprints/)
 3. Use the blueprint to create an automation. Select your calendar, your light and the ownership toggle. Give the automation a name such as **Desk meeting lighting** and save.
 4. Optionally expand **Light settings** to change brightness (default 75%), colour temperature (4500 K), advance and delay (both zero minutes) or the minimum off gap. A five-minute gap keeps the light on if the next qualifying lighting window starts within five minutes of the previous one ending. Colour temperature is applied only to compatible lights and is limited to the entity's range.
 5. Optionally set **Calendar filters and schedule**. All-day events are ignored by default. Enter comma-separated title substrings for inclusion or exclusion. Matching is case-insensitive and exclusions win. You can also create and select a native **Schedule** helper for working days and hours or a separate **Toggle** helper to pause automatic lighting. The calendar check runs at least every minute while Home Assistant is running and the automation is enabled.

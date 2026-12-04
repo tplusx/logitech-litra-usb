@@ -9,11 +9,11 @@ Logitech Litra USB is a Home Assistant OS app for a Litra Glow connected directl
 - [Physical hardware acceptance checklist](docs/HARDWARE-ACCEPTANCE.md)
 - [Architecture, upstream research and dependencies](docs/ARCHITECTURE.md)
 - [Security and privacy](docs/SECURITY.md)
-- [Release roadmap](ROADMAP.md) and [changelog](litra_usb/CHANGELOG.md)
+- [Release roadmap](ROADMAP.md) and [project changelog](CHANGELOG.md)
 
-## v0.2.0 candidate
+## v0.2.0 meeting lighting
 
-The candidate adds [Outlook calendar setup and the Meeting Lighting Controller](docs/MEETING-LIGHTING.md). It uses Home Assistant's native calendar integrations and works with the accepted v0.1.0 USB app or another compatible light. See the [candidate review](docs/V0.2-RELEASE-READINESS.md) and the [calendar acceptance checklist](docs/CALENDAR-ACCEPTANCE.md).
+[v0.2.0](https://github.com/tplusx/logitech-litra-usb/releases/tag/v0.2.0) adds [Outlook calendar setup and the Meeting Lighting Controller](docs/MEETING-LIGHTING.md). The user verified Outlook Classic import and replacement, meeting controls and USB recovery during a meeting. See the [readiness report](docs/V0.2-RELEASE-READINESS.md) and [live acceptance record](docs/CALENDAR-ACCEPTANCE.md) for the results and remaining checks.
 
 ## Development
 
