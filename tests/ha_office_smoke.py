@@ -5,6 +5,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from homeassistant import bootstrap, loader
 from homeassistant.components.file_upload import _DATA, FileUploadData
@@ -27,8 +28,14 @@ ATTRS = {
 }
 
 
-def diary(start, end):
+def diary(start, end, *, floating=False):
     fmt = "%Y%m%dT%H%M%SZ"
+    event_fmt = fmt
+    stamp = start
+    if floating:
+        zone = ZoneInfo("Europe/London")
+        start, end = start.astimezone(zone), end.astimezone(zone)
+        event_fmt = "%Y%m%dT%H%M%S"
     return "\r\n".join(
         [
             "BEGIN:VCALENDAR",
@@ -36,9 +43,9 @@ def diary(start, end):
             "PRODID:-//Synthetic Office Smoke//EN",
             "BEGIN:VEVENT",
             "UID:synthetic-office",
-            f"DTSTAMP:{start:{fmt}}",
-            f"DTSTART:{start:{fmt}}",
-            f"DTEND:{end:{fmt}}",
+            f"DTSTAMP:{stamp:{fmt}}",
+            f"DTSTART:{start:{event_fmt}}",
+            f"DTEND:{end:{event_fmt}}",
             "SUMMARY:Synthetic review",
             "END:VEVENT",
             "END:VCALENDAR",
@@ -141,7 +148,7 @@ async def exercise(hass):
 
     await verify_dashboard(hass, registry)
     now = datetime.now(UTC)
-    active = diary(now - timedelta(minutes=15), now + timedelta(minutes=15))
+    active = diary(now - timedelta(minutes=15), now + timedelta(minutes=15), floating=True)
     future = diary(now + timedelta(hours=1), now + timedelta(hours=2))
     proposed = await preview(hass, entry, active)
     assert proposed["step_id"] == "confirm", proposed
