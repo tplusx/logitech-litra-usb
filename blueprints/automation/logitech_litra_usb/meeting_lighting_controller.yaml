@@ -1,0 +1,270 @@
+blueprint:
+  name: Meeting Lighting Controller
+  description: >
+    Use a calendar to control one light. The ownership toggle lets Home Assistant
+    clear meeting lighting after a restart or calendar failure. Use a separate
+    toggle for each automation.
+  domain: automation
+  source_url: https://github.com/tplusx/logitech-litra-usb/blob/v0.2.0-candidate/blueprints/automation/logitech_litra_usb/meeting_lighting_controller.yaml
+  homeassistant:
+    min_version: "2026.12.0"
+  input:
+    calendar_entity:
+      name: Calendar
+      selector:
+        entity:
+          filter:
+            - domain: calendar
+    light_entity:
+      name: Meeting light
+      selector:
+        entity:
+          filter:
+            - domain: light
+    ownership_helper:
+      name: Lighting ownership toggle
+      description: Create a dedicated Toggle helper and leave it off before the first run.
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    profile:
+      name: Light settings
+      collapsed: true
+      input:
+        meeting_brightness:
+          name: Meeting brightness
+          default: 75
+          selector:
+            number: {min: 1, max: 100, unit_of_measurement: "%"}
+        meeting_kelvin:
+          name: Meeting colour temperature
+          default: 4500
+          selector:
+            number: {min: 2000, max: 9000, step: 100, unit_of_measurement: K}
+        lead_minutes:
+          name: Minutes before the meeting
+          default: 0
+          selector:
+            number: {min: 0, max: 120, unit_of_measurement: min}
+        trail_minutes:
+          name: Minutes after the meeting
+          default: 0
+          selector:
+            number: {min: 0, max: 120, unit_of_measurement: min}
+        gap_minutes:
+          name: Minimum off gap
+          description: Keep the light on between qualifying lighting windows this many minutes apart or closer.
+          default: 0
+          selector:
+            number: {min: 0, max: 120, unit_of_measurement: min}
+    filters:
+      name: Calendar filters and schedule
+      collapsed: true
+      input:
+        ignore_all_day:
+          name: Ignore all-day events
+          default: true
+          selector:
+            boolean:
+        include_keywords:
+          name: Include titles containing any of these words or phrases
+          description: Separate entries with commas. Blank means any title.
+          default: ""
+          selector:
+            text:
+        exclude_keywords:
+          name: Exclude titles containing any of these words or phrases
+          description: Separate entries with commas. An exclusion takes precedence.
+          default: ""
+          selector:
+            text:
+        working_schedule:
+          name: Working schedule
+          description: Optionally choose a Schedule helper with the working days and times.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: schedule
+        enable_helper:
+          name: Enable meeting lighting
+          description: Optionally choose a separate Toggle to pause meeting lighting.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+
+trace:
+  stored_traces: 0
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: calendar.event_started
+    target:
+      entity_id: !input calendar_entity
+    options:
+      offset:
+        minutes: !input lead_minutes
+      offset_type: before
+  - trigger: calendar.event_ended
+    target:
+      entity_id: !input calendar_entity
+    options:
+      offset:
+        minutes: !input trail_minutes
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: !input calendar_entity
+    to: null
+  - trigger: state
+    entity_id: !input light_entity
+    from: [unknown, unavailable]
+  - trigger: state
+    entity_id: !input light_entity
+    to: "off"
+  - trigger: time_pattern
+    minutes: "/1"
+
+variables:
+  calendar_entity: !input calendar_entity
+  light_entity: !input light_entity
+  owner: !input ownership_helper
+  enabled_by: !input enable_helper
+  schedule: !input working_schedule
+  brightness: !input meeting_brightness
+  kelvin: !input meeting_kelvin
+  lead: !input lead_minutes
+  trail: !input trail_minutes
+  gap: !input gap_minutes
+  skip_all_day: !input ignore_all_day
+  include_titles: !input include_keywords
+  exclude_titles: !input exclude_keywords
+
+actions:
+  # A missing helper or offline light must not acquire or lose ownership.
+  - condition: template
+    value_template: >
+      {{ owner != enabled_by and states(owner) in ['on', 'off']
+         and states(light_entity) in ['on', 'off'] }}
+
+  - variables:
+      clock: "{{ as_timestamp(now()) }}"
+      owned: "{{ is_state(owner, 'on') }}"
+      calendar_reply: {}
+
+  - if:
+      - condition: template
+        value_template: >
+          {{ has_value(calendar_entity)
+             and (not enabled_by or is_state(enabled_by, 'on'))
+             and (not schedule or is_state(schedule, 'on')) }}
+    then:
+      - action: calendar.get_events
+        target:
+          entity_id: !input calendar_entity
+        data:
+          start_date_time: "{{ (clock - (trail + gap) * 60 - 1) | timestamp_utc }}"
+          end_date_time: "{{ (clock + (lead + gap) * 60 + 1) | timestamp_utc }}"
+        response_variable: calendar_reply
+        continue_on_error: true
+
+  - variables:
+      meeting_light_needed: >-
+        {% set result = calendar_reply.get(calendar_entity, {}) if calendar_reply is mapping else {} %}
+        {% set entries = result.get('events') if result is mapping else [] %}
+        {% set entries = entries if entries is sequence and entries is not string and entries is not mapping else [] %}
+        {% set local_zone = now().tzinfo %}
+        {% set includes = include_titles.lower().split(',') | map('trim') | reject('equalto', '') | list %}
+        {% set excludes = exclude_titles.lower().split(',') | map('trim') | reject('equalto', '') | list %}
+        {% set minutes = namespace(active=false, previous=none, next=none) %}
+        {% for event in entries if event is mapping %}
+          {% set start_text = event.get('start') %}
+          {% set end_text = event.get('end') %}
+          {% set status = event.get('status', '') | string | lower %}
+          {% set show_as = event.get('show_as', '') | string | lower %}
+          {% set transparency = event.get('transparency', '') | string | lower %}
+          {% if (skip_all_day and start_text is string and start_text | length == 10)
+                or status in ['cancelled', 'canceled', 'declined', 'free']
+                or show_as == 'free' or transparency == 'transparent' %}
+            {% continue %}
+          {% endif %}
+          {% set title = event.get('summary', '') | string | lower %}
+          {% set matched = namespace(included=not includes, excluded=false) %}
+          {% for word in includes if word in title %}{% set matched.included = true %}{% endfor %}
+          {% for word in excludes if word in title %}{% set matched.excluded = true %}{% endfor %}
+          {% if not matched.included or matched.excluded %}{% continue %}{% endif %}
+          {% set start = as_datetime(start_text, none) if start_text else none %}
+          {% set end = as_datetime(end_text, none) if end_text else none %}
+          {% if start is none or end is none %}{% continue %}{% endif %}
+          {% if start.tzinfo is none %}{% set start = start.replace(tzinfo=local_zone) %}{% endif %}
+          {% if end.tzinfo is none %}{% set end = end.replace(tzinfo=local_zone) %}{% endif %}
+          {% set start = as_timestamp(start) %}
+          {% set end = as_timestamp(end) %}
+          {% if end <= start %}{% continue %}{% endif %}
+          {% set start = start - lead * 60 %}
+          {% set end = end + trail * 60 %}
+          {% if start <= clock < end %}
+            {% set minutes.active = true %}
+            {% break %}
+          {% elif end <= clock and (minutes.previous is none or end > minutes.previous) %}
+            {% set minutes.previous = end %}
+          {% elif start > clock and (minutes.next is none or start < minutes.next) %}
+            {% set minutes.next = start %}
+          {% endif %}
+        {% endfor %}
+        {{ minutes.active or (owned and gap > 0 and minutes.previous is not none
+           and minutes.next is not none and minutes.next - minutes.previous <= gap * 60) }}
+
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ meeting_light_needed and (not owned or is_state(light_entity, 'off')) }}"
+        sequence:
+          # Record ownership before changing power so a restart can reconcile it.
+          - if:
+              - condition: template
+                value_template: "{{ not owned }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: !input ownership_helper
+          - action: light.turn_on
+            target:
+              entity_id: !input light_entity
+            data: >-
+              {% set modes = state_attr(light_entity, 'supported_color_modes') or [] %}
+              {% if 'color_temp' in modes %}
+                {% set minimum = state_attr(light_entity, 'min_color_temp_kelvin') | int(1000) %}
+                {% set maximum = state_attr(light_entity, 'max_color_temp_kelvin') | int(10000) %}
+                {{ dict(brightness_pct=brightness | int,
+                        color_temp_kelvin=[[kelvin | int, minimum] | max, maximum] | min) }}
+              {% elif modes | reject('in', ['onoff', 'unknown']) | list %}
+                {{ dict(brightness_pct=brightness | int) }}
+              {% else %}
+                {{ {} }}
+              {% endif %}
+      - conditions:
+          - condition: template
+            value_template: "{{ not meeting_light_needed and owned }}"
+        sequence:
+          - if:
+              - condition: state
+                entity_id: !input light_entity
+                state: "on"
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: !input light_entity
+          - if:
+              - condition: state
+                entity_id: !input light_entity
+                state: "off"
+            then:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: !input ownership_helper

@@ -19,20 +19,20 @@ Status is **hardware accepted**. On 4 December 2026, the user confirmed direct G
 
 ## v0.2 — Calendar-driven meeting lighting
 
-Starts after the user's v0.1 hardware feedback. Use Home Assistant calendar entities and a separately installed blueprint.
+The v0.2.0 candidate runs separately from the released USB bridge and is awaiting [calendar acceptance](docs/CALENDAR-ACCEPTANCE.md).
 
-- [ ] Verify native Local Calendar ICS import and refresh. Document Outlook export, initial import and safe replacement of old data without duplicate, cancelled or rescheduled events persisting. If native replacement is inadequate, consider a minimal optional local authenticated importer with size limits, validation and supported storage access.
-- [ ] Document an employer-approved Outlook ICS subscription in Remote Calendar. Prefer free/busy access, record refresh and upstream caching limits and troubleshoot stale data and last-minute changes.
-- [ ] Test recurring events, recurrence exceptions, cancellations, reschedules, duplicate UIDs, time zones and GMT/BST using synthetic fixtures and an established ICS parser if one is needed.
-- [ ] Create the **Meeting Lighting Controller** automation blueprint for any compatible light and calendar, with UI selectors and helper setup where required. Include enable control, 75% brightness, 4500 K, zero-minute start and end offsets by default, minimum gap and all-day filtering on by default. Include optional keywords and working days and hours.
-- [ ] Use native calendar triggers and event queries for starts and ends. Keep the light on across overlaps, adjacent meetings and configured gaps. Filter free, cancelled, declined, all-day and excluded events where metadata permits. Document provider limitations and handling of calendar unavailability.
-- [ ] Protect ICS links as credentials. Document employer policies and Home Assistant storage, recorder and backups. Avoid storing Microsoft passwords or logging URLs, titles, descriptions, attendees or meeting links. Keep genuine exports out of the repository and fixtures.
-- [ ] Validate the blueprint and calendar workflows, including overlap and gap cases, in tests and in the documented UI installation. Update the release notes and version.
+- [x] Verify the Local Calendar upload flow in Core source. Document full replacement using a newly imported calendar and a UI switch of the automation's single calendar input.
+- [x] Document an employer-approved Outlook ICS subscription in Remote Calendar, free/busy access when available, refresh intervals and stale-data limits.
+- [x] Exercise recurring events, recurrence exceptions, cancellations, reschedules, shared UIDs across snapshots and GMT/BST using synthetic fixtures and Core's parser version.
+- [x] Create the **Meeting Lighting Controller** blueprint with UI selectors for the calendar and light, ownership toggle, optional enable and working-hours helpers, brightness, colour temperature, timing offsets, minimum gap, all-day filtering and title keywords.
+- [x] Reconcile from native calendar triggers and event queries. Keep the light on across overlaps, adjacent meetings and configured gaps. Reconcile after restart, light recovery and calendar availability changes, with a one-minute fallback. Switch off an owned light when usable calendar data is lost.
+- [x] Document filtering limits, employer policy, credentials, logs, storage and backups. Keep fixtures synthetic.
+- [ ] Verify installation, Outlook replacement and meeting lighting on the user's Home Assistant host before formally releasing v0.2.0.
 
 ## v0.3 — Enhanced functionality
 
 - [ ] Add optional office occupancy, predictable manual override, and switch-off or previous-state restoration. Capture and persist ownership or prior state using supported Home Assistant mechanisms and provide simple UI helper setup. Periodic reconciliation must honour a manual override.
-- [ ] Reconcile on Home Assistant start, automation enable, event changes, occupancy changes, light recovery and on a documented interval. Cover restart partway through a meeting, unavailable calendars and devices, and avoid flicker or effects on a manually controlled light when data is unavailable.
+- [ ] Extend v0.2 recovery to cover occupancy, manual overrides and previous-state restoration across restarts and availability changes.
 - [ ] Provide a copyable native Lovelace example for the **Office Desk Light**, with power, brightness, colour temperature, automatic lighting toggle, manual override, calendar availability, meeting-lighting status, next activation where feasible without revealing diary details, and a meeting preset.
 - [ ] Validate occupancy, overrides, restart recovery, state restoration and calendar failure using synthetic fixtures and a live acceptance run. Update the release notes and version.
 - [ ] Evaluate Litra Beam, Beam LX and aarch64 support independently, subject to protocol, dependency, packaging and physical test coverage.

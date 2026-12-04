@@ -1,0 +1,19 @@
+homeassistant:
+  time_zone: Europe/London
+
+input_boolean:
+  example_meeting_ownership:
+    name: Synthetic lighting ownership
+
+automation:
+  - id: synthetic_meeting_lighting
+    alias: Synthetic meeting lighting
+    use_blueprint:
+      path: logitech_litra_usb/meeting_lighting_controller.yaml
+      input:
+        calendar_entity: calendar.example_diary
+        light_entity: light.example_desk
+        ownership_helper: input_boolean.example_meeting_ownership
+        lead_minutes: 5
+        trail_minutes: 2
+        gap_minutes: 5

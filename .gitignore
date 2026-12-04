@@ -5,3 +5,5 @@ __pycache__/
 *.py[cod]
 options.json
 devices.json
+*.ics
+!tests/fixtures/calendars/*.ics
